@@ -100,3 +100,20 @@ jobs:
           name: FocusDock-7.0.1-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Publish Focus Dock 7.0.1 release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FocusDock-7.0.1-APK
+          path: release-apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv release-apk/app-debug.apk release-apk/FocusDock-v7.0.1.apk
+          gh release create v7.0.1 release-apk/FocusDock-v7.0.1.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Focus Dock v7.0.1" --notes "Added the launcher icon and fixed task creation with a dedicated dialog."
