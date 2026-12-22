@@ -23,7 +23,7 @@ jobs:
       - name: Create offline Android WebView wrapper
         run: |
           mkdir -p app/src/main/java/com/focusdock/app app/src/main/assets
-          cp FocusDock-preview-v5.html app/src/main/assets/index.html
+          cp index.html app/src/main/assets/index.html
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
@@ -42,8 +42,8 @@ jobs:
                   applicationId 'com.focusdock.app'
                   minSdk 26
                   targetSdk 34
-                  versionCode 6
-                  versionName '6.0'
+                  versionCode 7
+                  versionName '7.0'
               }
           }
           EOF
