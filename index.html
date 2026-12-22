@@ -110,3 +110,45 @@ if(Math.round(p)!=Math.round(pos))navigator.vibrate?.(8);pos=p;drop.style.transf
 const finish=ok=>{from=null;if(!seg.classList.contains('drag'))return;seg.classList.remove('drag');const t=Math.round(pos);if(ok&&t!=m){mode(t);save()}else drop.style.transform=`translateX(${m*100}%)`};
 seg.onpointerup=()=>finish(true);seg.onpointercancel=()=>finish(false);
 </script></body></html>
+<script>
+// Open a dedicated task editor from the task list.
+(() => {
+  const form = document.getElementById('add');
+  if (!form) return;
+  const input = document.getElementById('tx');
+  const launch = document.createElement('button');
+  launch.type = 'button';
+  launch.className = 'g';
+  launch.textContent = '＋ Vazifa qo‘shish';
+  form.replaceWith(launch);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'g';
+  const title = document.createElement('h2');
+  title.textContent = 'Yangi vazifa';
+  dialog.append(title, form);
+  document.body.append(dialog);
+  form.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+  input.placeholder = 'Vazifa nomi';
+  input.setAttribute('aria-label', 'Vazifa nomi');
+  input.required = true;
+  const saveButton = form.querySelector('button');
+  saveButton.type = 'submit';
+  saveButton.textContent = 'Saqlash';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'g';
+  cancel.textContent = 'Bekor qilish';
+  form.append(cancel);
+  launch.onclick = () => { dialog.showModal(); input.focus(); };
+  cancel.onclick = () => dialog.close();
+  form.onsubmit = e => {
+    e.preventDefault();
+    const value = input.value.trim();
+    if (!value) { input.focus(); return; }
+    tasks.push([value, false, +document.getElementById('pr').value, document.getElementById('due').value, document.getElementById('rep').checked ? 1 : 0]);
+    input.value = '';
+    list();
+    dialog.close();
+  };
+})();
+</script>
