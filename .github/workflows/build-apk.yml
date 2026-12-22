@@ -1,4 +1,4 @@
-name: Build HTML APK
+name: Build Focus Dock APK
 on:
   push:
     branches: [main]
@@ -18,12 +18,19 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Prepare Android SDK
-        run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Create offline Android WebView wrapper
         run: |
-          mkdir -p app/src/main/java/com/focusdock/app app/src/main/assets
+          mkdir -p app/src/main/java/com/focusdock/app app/src/main/assets app/src/main/res/drawable-nodpi
           cp index.html app/src/main/assets/index.html
+          python3 - <<'PY'
+          import base64, pathlib, re
+          html = pathlib.Path('index.html').read_text(encoding='utf-8')
+          match = re.search(r'<link[^>]*rel="icon"[^>]*href="data:image/png;base64,([A-Za-z0-9+/=]+)', html)
+          if not match:
+              raise SystemExit('Focus Dock PNG favicon missing from index.html')
+          pathlib.Path('app/src/main/res/drawable-nodpi/ic_launcher.png').write_bytes(base64.b64decode(match.group(1), validate=True))
+          PY
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
@@ -49,14 +56,14 @@ jobs:
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:label="Focus Dock" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
-              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN"/>
-                  <category android:name="android.intent.category.LAUNCHER"/>
-                </intent-filter>
-              </activity>
-            </application>
+              <application android:label="Focus Dock" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
           </manifest>
           EOF
           cat > app/src/main/java/com/focusdock/app/MainActivity.java <<'EOF'
@@ -90,6 +97,6 @@ jobs:
         run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: FocusDock-HTML-APK
+          name: FocusDock-7.0-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
